@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>Friends of Camp Melrose · Board Sign In</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f5f1e6;
+      --card: #fffdf8;
+      --text: #1c241e;
+      --text-muted: #4b5d50;
+      --border: #d5cfc0;
+      --forest: #1b4332;
+      --pine: #2d6a4f;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      background: radial-gradient(circle at top, #e9f0e8 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--forest);
+      border-radius: 18px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 12px 32px rgba(27, 67, 50, 0.12);
+      text-align: center;
+    }
+    .icon-badge {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.32rem;
+      line-height: 1.25;
+      color: var(--forest);
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .btn-wrap {
+      min-height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0 14px;
+    }
+    .status {
+      display: none;
+      margin: 0 0 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .status.info {
+      display: block;
+      background: #e6f2ea;
+      color: #1b4332;
+      border: 1px solid #b7d7c2;
+    }
+    .status.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f3efe6;
+      color: var(--forest);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .back-link:hover {
+      border-color: var(--pine);
+      background: #e6f2ea;
+    }
+    .note {
+      margin: 14px 0 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon-badge" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="60" height="60">
+        <circle cx="32" cy="32" r="29" fill="#e6f2ea" stroke="#1b4332" stroke-width="3"></circle>
+        <path d="M32 13 L45 34 H37 L48 48 H16 L27 34 H19 Z" fill="#2d6a4f"></path>
+        <rect x="29" y="48" width="6" height="7" rx="1" fill="#7c4a27"></rect>
+      </svg>
+    </div>
+    <h1>Friends of Camp Melrose · Board Sign In</h1>
+    <p class="sub">Sign in with your approved board Google account. You will be redirected right back to the Camp Melrose Ops Hub in Board Mode.</p>
+    <div id="statusBox" class="status" role="status"></div>
+    <div id="googleBtnWrap" class="btn-wrap"></div>
+    <a class="back-link" href="https://script.google.com/macros/s/AKfycbztdVybNzsJqOjuwnNv8azLZk93Nl7mKG4BIdqZdDWI9ZBJyniepRGyNXX3pDktYHIuAw/exec">Cancel / Back to Ops Hub</a>
+    <p class="note">Authorized board accounts only. Verified securely by the Ops Hub server before Board Mode opens.</p>
+  </main>
+
+  <script>
+    var OAUTH_CLIENT_ID = '509592363326-pljhamjbtm7qcv2mfu153j2guu9iohkg.apps.googleusercontent.com';
+    var OPS_HUB_EXEC_URL = 'https://script.google.com/macros/s/AKfycbztdVybNzsJqOjuwnNv8azLZk93Nl7mKG4BIdqZdDWI9ZBJyniepRGyNXX3pDktYHIuAw/exec';
+
+    function setStatus(msg, kind) {
+      var box = document.getElementById('statusBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = 'status ' + (kind || 'info');
+    }
+
+    function onGoogleCredential(response) {
+      var token = response && response.credential ? String(response.credential).trim() : '';
+      if (!token) {
+        setStatus('Google did not return a sign-in token. Please try again.', 'err');
+        return;
+      }
+      setStatus('Verified! Returning to Camp Melrose Ops Hub...', 'info');
+      window.location.href = OPS_HUB_EXEC_URL + '?gid=' + encodeURIComponent(token);
+    }
+
+    function initSignIn(retriesLeft) {
+      var wrap = document.getElementById('googleBtnWrap');
+      if (!wrap) return;
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        if (retriesLeft > 0) {
+          window.setTimeout(function () { initSignIn(retriesLeft - 1); }, 250);
+        } else {
+          setStatus('Google Sign-In could not load. Please check your connection and refresh this page.', 'err');
+        }
+        return;
+      }
+      try {
+        window.google.accounts.id.initialize({
+          client_id: OAUTH_CLIENT_ID,
+          callback: onGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+        wrap.innerHTML = '';
+        window.google.accounts.id.renderButton(wrap, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          width: 270
+        });
+      } catch (e) {
+        setStatus('Could not start Google Sign-In. Confirm https://jeremyleidich.github.io is listed under Authorized JavaScript origins.', 'err');
+      }
+    }
+
+    window.addEventListener('load', function () {
+      initSignIn(20);
+    });
+  </script>
+</body>
+</html>
